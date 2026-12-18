@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suggestions for {{ weather.city }} - Weather Suggestion System 🌦️</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <style>
+        /* Modern Design System using CSS Variables */
+        :root {
+            --transition-speed: 0.3s;
+            --border-radius-lg: 20px;
+            --border-radius-md: 14px;
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            --card-shadow-hover: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Weather Themes definitions */
+        body.weather-hot {
+            --theme-bg: #fffbf5;
+            --theme-primary-grad: linear-gradient(135deg, #f05a28 0%, #ec008c 100%);
+            --theme-accent: #f05a28;
+            --theme-accent-soft: rgba(240, 90, 40, 0.1);
+            --theme-text: #4d1807;
+            --theme-card-bg: #ffffff;
+            --theme-text-muted: #806157;
+        }
+
+        body.weather-warm {
+            --theme-bg: #fffdf5;
+            --theme-primary-grad: linear-gradient(135deg, #f7971e 0%, #ffd200 100%);
+            --theme-accent: #e68000;
+            --theme-accent-soft: rgba(247, 151, 30, 0.1);
+            --theme-text: #4d2b00;
+            --theme-card-bg: #ffffff;
+            --theme-text-muted: #806e57;
+        }
+
+        body.weather-mild {
+            --theme-bg: #f7faf8;
+            --theme-primary-grad: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            --theme-accent: #0f8f84;
+            --theme-accent-soft: rgba(17, 153, 142, 0.1);
+            --theme-text: #053b36;
+            --theme-card-bg: #ffffff;
+            --theme-text-muted: #577370;
+        }
+
+        body.weather-cool {
+            --theme-bg: #f4f8fa;
+            --theme-primary-grad: linear-gradient(135deg, #3a7bd5 0%, #3a6073 100%);
+            --theme-accent: #3a7bd5;
+            --theme-accent-soft: rgba(58, 123, 213, 0.1);
+            --theme-text: #132a4a;
+            --theme-card-bg: #ffffff;
+            --theme-text-muted: #5b6e85;
+        }
+
+        body.weather-cold {
+            --theme-bg: #f0f7fd;
+            --theme-primary-grad: linear-gradient(135deg, #2193b0 0%, #6dd5ed 100%);
+            --theme-accent: #177f99;
+            --theme-accent-soft: rgba(33, 147, 176, 0.1);
+            --theme-text: #0b3945;
+            --theme-card-bg: #ffffff;
+            --theme-text-muted: #56727a;
+        }
+
+        body.weather-rainy {
+            --theme-bg: #edf1f5;
+            --theme-primary-grad: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+            --theme-accent: #2e4b8a;
+            --theme-accent-soft: rgba(75, 108, 183, 0.1);
+            --theme-text: #111e3b;
+            --theme-card-bg: #ffffff;
+            --theme-text-muted: #57637a;
+        }
+
+        body.weather-snowy {
+            --theme-bg: #f5f8fc;
+            --theme-primary-grad: linear-gradient(135deg, #E0EAFC 0%, #CFDEF3 100%);
+            --theme-accent: #4a6fa5;
+            --theme-accent-soft: rgba(74, 111, 165, 0.15);
+            --theme-text: #192a42;
+            --theme-card-bg: #ffffff;
+            --theme-text-muted: #5a6b82;
+        }
+
+        body.weather-stormy {
+            --theme-bg: #eceef0;
+            --theme-primary-grad: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            --theme-accent: #203a43;
+            --theme-accent-soft: rgba(32, 58, 67, 0.15);
+            --theme-text: #0a181d;
+            --theme-card-bg: #ffffff;
+            --theme-text-muted: #566469;
+        }
+
+        body.weather-humid {
+            --theme-bg: #f2faf9;
+            --theme-primary-grad: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
+            --theme-accent: #0066e6;
+            --theme-accent-soft: rgba(0, 114, 255, 0.1);
+            --theme-text: #00224d;
+            --theme-card-bg: #ffffff;
+            --theme-text-muted: #52637a;
+        }
+
+        /* Fallback / General Body settings */
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--theme-bg);
+            color: #333333;
+            min-height: 100vh;
+            padding-bottom: 5rem;
+            transition: background-color 0.5s ease;
+        }
+
+        /* Navbar & Top Elements */
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .back-btn {
+            border: 1px solid rgba(0,0,0,0.1);
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 0.5rem 1rem;
+            font-weight: 600;
+            color: #555;
+            transition: all var(--transition-speed) ease;
+        }
+
+        .back-btn:hover {
+            background: var(--theme-primary-grad);
+            color: #ffffff;
+            border-color: transparent;
+            transform: translateX(-3px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+
+        /* Weather Header Card */
+        .weather-hero {
+            background: var(--theme-primary-grad);
+            color: #ffffff;
+            border-radius: var(--border-radius-lg);
+            padding: 3rem 2.5rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 2.5rem;
+            border: none;
+        }
+
+        /* Decorative background weather elements in hero */
+        .hero-bg-shapes {
+            position: absolute;
+            right: 5%;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 10rem;
+            opacity: 0.12;
+            pointer-events: none;
+            line-height: 1;
+        }
+
+        .weather-temp {
+            font-size: 5rem;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -2px;
+        }
+
+        .weather-desc {
+            font-size: 1.5rem;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .metric-item {
+            text-align: left;
+            background: rgba(255, 255, 255, 0.12);
+            padding: 0.75rem 1rem;
+            border-radius: var(--border-radius-md);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.75;
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        /* General Card styles */
+        .custom-card {
+            background: var(--theme-card-bg);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--card-shadow);
+            transition: all var(--transition-speed) ease;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .custom-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--card-shadow-hover);
+            border-color: var(--theme-accent);
+        }
+
+        .card-header-accent {
+            padding: 1.5rem 1.5rem 0.5rem 1.5rem;
+            border-bottom: none;
+            background: transparent;
+        }
+
+        .card-body-custom {
+            padding: 1.5rem;
+        }
+
+        /* Section Headings */
+        .section-title {
+            font-weight: 800;
+            font-size: 2rem;
+            color: var(--theme-text);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            letter-spacing: -0.5px;
+        }
+
+        .section-title i {
+            margin-right: 0.75rem;
+            color: var(--theme-accent);
+        }
+
+        /* Hotel Specific Styles */
+        .hotel-type {
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--theme-accent);
+            background-color: var(--theme-accent-soft);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 0.75rem;
+        }
+
+        .hotel-name {
+            font-weight: 700;
+            font-size: 1.35rem;
+            color: var(--theme-text);
+            margin-bottom: 0.25rem;
+        }
+
+        .hotel-rating {
+            font-size: 0.9rem;
+            color: #ffc107;
+            margin-bottom: 1rem;
+        }
+
+        .price-badge {
+            font-weight: 700;
+            font-size: 0.95rem;
+            background: var(--theme-primary-grad);
+            color: #ffffff;
+            padding: 0.4rem 0.9rem;
+            border-radius: 12px;
+            display: inline-block;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .recommendation-box {
+            background-color: var(--theme-bg);
+            border-left: 4px solid var(--theme-accent);
+            border-radius: 0 8px 8px 0;
+            padding: 0.75rem 1rem;
+            margin-top: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .recommendation-text {
+            font-size: 0.9rem;
+            color: var(--theme-text-muted);
+            margin: 0;
+        }
+
+        .amenity-pill {
+            font-size: 0.8rem;
+            font-weight: 600;
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            color: #495057;
+            padding: 0.35rem 0.75rem;
+            border-radius: 30px;
+            display: inline-block;
+            margin: 0.15rem 0.15rem;
+            transition: all 0.2s ease;
+        }
+
+        .amenity-pill:hover {
+            border-color: var(--theme-accent);
+            background-color: var(--theme-accent-soft);
+            color: var(--theme-accent);
+        }
+
+        /* Menu Theme Header */
+        .menu-theme-banner {
+            background-color: var(--theme-accent-soft);
+            border: 1px dashed var(--theme-accent);
+            border-radius: var(--border-radius-md);
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .menu-theme-title {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--theme-text);
+            margin-bottom: 0.25rem;
+        }
+
+        .menu-theme-desc {
+            font-size: 0.95rem;
+            color: var(--theme-text-muted);
+            margin-bottom: 0;
+        }
+
+        /* Food Items list and cards */
+        .meal-category-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--theme-text);
+            border-bottom: 2px solid var(--theme-accent-soft);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .meal-category-title i {
+            color: var(--theme-accent);
+        }
+
+        .food-item-card {
+            border: 1px solid #eef1f5;
+            background: #ffffff;
+            border-radius: var(--border-radius-md);
+            padding: 1rem 1.25rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            transition: all var(--transition-speed) ease;
+        }
+
+        .food-item-card:hover {
+            border-color: var(--theme-accent-soft);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+            transform: translateX(3px);
+        }
+
+        .food-name {
+            font-weight: 700;
+            color: #212529;
+            font-size: 1.05rem;
+            margin-bottom: 0.15rem;
+        }
+
+        .food-desc {
+            font-size: 0.88rem;
+            color: #6c757d;
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+        }
+
+        .calorie-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            background-color: #f1f8e9;
+            color: #33691e;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        /* Beverages & Desserts */
+        .simple-list-item {
+            background-color: #ffffff;
+            border: 1px solid #eef1f5;
+            border-radius: var(--border-radius-md);
+            padding: 0.85rem 1.1rem;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            color: #333;
+            display: flex;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+
+        .simple-list-item:hover {
+            border-color: var(--theme-accent-soft);
+            background-color: var(--theme-accent-soft);
+            color: var(--theme-accent);
+            transform: scale(1.01);
+        }
+
+        .simple-list-item i {
+            margin-right: 0.75rem;
+            font-size: 1rem;
+            color: var(--theme-accent);
+        }
+
+        /* Feature bullet points */
+        .feature-item {
+            font-size: 0.9rem;
+            margin-bottom: 0.4rem;
+            color: #495057;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .feature-item i {
+            color: #28a745;
+            margin-right: 0.5rem;
+            margin-top: 0.25rem;
+            font-size: 0.85rem;
+        }
+
+        /* Demo badge notice if fallback is used */
+        .demo-badge {
+            background: rgba(255, 255, 255, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            font-size: 0.8rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 30px;
+            color: #ffffff;
+            font-weight: 600;
+            display: inline-block;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body class="weather-{{ weather.weather_type | lower }}">
+
+    <!-- Glassmorphic Navbar -->
+    <nav class="navbar navbar-expand-lg glass-nav mb-4">
+        <div class="container">
+            <a href="/" class="back-btn text-decoration-none">
+                <i class="fa-solid fa-arrow-left me-2"></i> Back to Search
+            </a>
+            <span class="navbar-brand ms-auto fw-800 text-dark d-none d-sm-inline-block">
+                🌦️ Weather Suggester
+            </span>
+        </div>
+    </nav>
+
+    <div class="container">
+        
+        <!-- Weather Info Hero Banner -->
+        <div class="weather-hero">
+            <div class="hero-bg-shapes">
+                {% if weather.weather_type == 'Hot' or weather.weather_type == 'Warm' %}
+                    <i class="fa-solid fa-sun"></i>
+                {% elif weather.weather_type == 'Rainy' %}
+                    <i class="fa-solid fa-cloud-showers-heavy"></i>
+                {% elif weather.weather_type == 'Snowy' or weather.weather_type == 'Cold' %}
+                    <i class="fa-solid fa-snowflake"></i>
+                {% elif weather.weather_type == 'Stormy' %}
+                    <i class="fa-solid fa-cloud-bolt"></i>
+                {% else %}
+                    <i class="fa-solid fa-cloud-sun"></i>
+                {% endif %}
+            </div>
+
+            <div class="row align-items-center">
+                <div class="col-md-7">
+                    <span class="badge bg-light text-dark mb-2 px-3 py-2 rounded-3 fw-bold shadow-sm">
+                        <i class="fa-solid fa-location-dot text-danger me-1"></i> {{ weather.city }}, {{ weather.country }}
+                    </span>
+                    
+                    <!-- If warning message in weather.py output implies demo data is loaded -->
+                    <span class="demo-badge ms-2" title="The system uses structured demo profiles when a valid OpenWeatherMap API key is not configured or for offline testing.">
+                        <i class="fa-solid fa-flask me-1"></i> Demo Profile
+                    </span>
+
+                    <h1 class="weather-temp mt-2">{{ weather.temperature }}°C</h1>
+                    <p class="weather-desc">
+                        {{ weather.description }} 
+                        <span class="fs-6 fw-normal opacity-75">(Feels like {{ weather.feels_like }}°C)</span>
+                    </p>
+                </div>
+                
+                <div class="col-md-5">
+                    <div class="metrics-grid">
+                        <div class="metric-item">
+                            <div class="metric-label">Condition</div>
+                            <div class="metric-value">{{ weather.condition }}</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-label">Humidity</div>
+                            <div class="metric-value">{{ weather.humidity }}%</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-label">Wind Speed</div>
+                            <div class="metric-value">{{ weather.wind_speed }} m/s</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-label">Weather Type</div>
+                            <div class="metric-value">{{ weather.weather_type }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            
+            <!-- Left Column: Hotel Listings -->
+            <div class="col-lg-6 mb-5">
+                <h2 class="section-title">
+                    <i class="fa-solid fa-hotel"></i> Recommended Stays
+                </h2>
+                
+                {% if hotels %}
+                    <div class="row g-4">
+                        {% for hotel in hotels %}
+                            <div class="col-12">
+                                <div class="custom-card">
+                                    <div class="card-header-accent d-flex justify-content-between align-items-start flex-wrap">
+                                        <div>
+                                            <span class="hotel-type">{{ hotel.type }}</span>
+                                            <h3 class="hotel-name">{{ hotel.name }}</h3>
+                                            <div class="hotel-rating">{{ hotel.rating }}</div>
+                                        </div>
+                                        <div>
+                                            <span class="price-badge">{{ hotel.price_range }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="card-body-custom pt-0">
+                                        <!-- Why Recommended banner -->
+                                        <div class="recommendation-box">
+                                            <p class="recommendation-text">
+                                                <i class="fa-solid fa-lightbulb text-warning me-1"></i> 
+                                                <strong>Why recommended:</strong> {{ hotel.why_recommended }}
+                                            </p>
+                                        </div>
+
+                                        <!-- Features list -->
+                                        <div class="mb-3">
+                                            <h5 class="fs-6 fw-bold text-secondary mb-2">Key Highlights:</h5>
+                                            <div class="row">
+                                                {% for feature in hotel.features %}
+                                                    <div class="col-sm-6 feature-item">
+                                                        <i class="fa-solid fa-circle-check"></i> <span>{{ feature }}</span>
+                                                    </div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+
+                                        <!-- Amenities Badges -->
+                                        <div class="border-top pt-3">
+                                            <h5 class="fs-6 fw-bold text-secondary mb-2">Amenities:</h5>
+                                            <div>
+                                                {% for amenity in hotel.amenities.split('|') %}
+                                                    <span class="amenity-pill">{{ amenity.strip() }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-info rounded-4 border-0">
+                        <i class="fa-solid fa-circle-info me-2"></i> No specific hotel recommendations found for this weather condition.
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Right Column: Culinary Suggestion System -->
+            <div class="col-lg-6 mb-5">
+                <h2 class="section-title">
+                    <i class="fa-solid fa-utensils"></i> Culinary Suggestion System
+                </h2>
+
+                <!-- Menu Theme Details -->
+                <div class="menu-theme-banner">
+                    <div class="menu-theme-title">{{ menu.theme }}</div>
+                    <div class="menu-theme-desc">{{ menu.description }}</div>
+                </div>
+
+                <!-- Breakfast, Lunch, Dinner lists -->
+                <div class="row g-4">
+                    
+                    <!-- Breakfast -->
+                    <div class="col-12">
+                        <div class="custom-card p-4">
+                            <h3 class="meal-category-title">
+                                <span>🌅 Breakfast Suggestions</span>
+                                <i class="fa-solid fa-egg"></i>
+                            </h3>
+                            {% for food in menu.breakfast %}
+                                <div class="food-item-card">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="food-name">{{ food.item }}</div>
+                                        <span class="calorie-badge"><i class="fa-solid fa-fire me-1"></i> {{ food.cal }}</span>
+                                    </div>
+                                    <div class="food-desc mt-1">{{ food.desc }}</div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Lunch -->
+                    <div class="col-12">
+                        <div class="custom-card p-4">
+                            <h3 class="meal-category-title">
+                                <span>☀️ Lunch Suggestions</span>
+                                <i class="fa-solid fa-bowl-food"></i>
+                            </h3>
+                            {% for food in menu.lunch %}
+                                <div class="food-item-card">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="food-name">{{ food.item }}</div>
+                                        <span class="calorie-badge"><i class="fa-solid fa-fire me-1"></i> {{ food.cal }}</span>
+                                    </div>
+                                    <div class="food-desc mt-1">{{ food.desc }}</div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Dinner -->
+                    <div class="col-12">
+                        <div class="custom-card p-4">
+                            <h3 class="meal-category-title">
+                                <span>🌙 Dinner Suggestions</span>
+                                <i class="fa-solid fa-plate-wheat"></i>
+                            </h3>
+                            {% for food in menu.dinner %}
+                                <div class="food-item-card">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="food-name">{{ food.item }}</div>
+                                        <span class="calorie-badge"><i class="fa-solid fa-fire me-1"></i> {{ food.cal }}</span>
+                                    </div>
+                                    <div class="food-desc mt-1">{{ food.desc }}</div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Beverages & Desserts Side-by-Side -->
+                    <div class="col-sm-6">
+                        <div class="custom-card p-4">
+                            <h3 class="meal-category-title">
+                                <span>🍹 Beverages</span>
+                                <i class="fa-solid fa-glass-water"></i>
+                            </h3>
+                            <div>
+                                {% for drink in menu.beverages %}
+                                    <div class="simple-list-item">
+                                        <span>{{ drink }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <div class="custom-card p-4">
+                            <h3 class="meal-category-title">
+                                <span>🍨 Desserts</span>
+                                <i class="fa-solid fa-ice-cream"></i>
+                            </h3>
+                            <div>
+                                {% for dessert in menu.desserts %}
+                                    <div class="simple-list-item">
+                                        <span>{{ dessert }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Bootstrap Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
