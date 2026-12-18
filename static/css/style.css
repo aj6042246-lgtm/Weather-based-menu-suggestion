@@ -1,0 +1,36 @@
+/* Custom styles for Weather-Based Suggestion System */
+
+:root {
+    --transition-quick: 0.2s ease;
+    --transition-normal: 0.3s ease;
+}
+
+/* Custom scrollbars for a premium feel */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.03);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.15);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.25);
+}
+
+/* Micro-interactions */
+.btn, .custom-card, .food-item-card, .simple-list-item, .quick-tag-btn {
+    transition: all var(--transition-normal);
+}
+
+/* Subtle zoom effect for icons on hover */
+.custom-card:hover .card-header-accent i {
+    transform: scale(1.15) rotate(5deg);
+    transition: transform var(--transition-normal);
+}
